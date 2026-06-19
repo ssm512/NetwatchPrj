@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: netwatch
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/netwatch
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  thymeleaf:
+    cache: false
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.ssm.netwatch.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+logging:
+  level:
+    com.ssm.netwatch: DEBUG
+    org.springframework.security: DEBUG

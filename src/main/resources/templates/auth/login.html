@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head th:replace="~{layout/fragments :: head('로그인')}"></head>
+
+<body class="d-flex align-items-center justify-content-center min-vh-100 bg-light">
+
+<div class="card shadow-sm" style="width: 100%; max-width: 400px;">
+
+    <!-- 헤더 -->
+    <div class="card-header bg-dark text-white text-center py-4">
+        <h1 class="h4 mb-1 fw-bold">
+            <i class="bi bi-activity me-2"></i>NetWatch
+        </h1>
+        <p class="mb-0 small text-secondary">Network Monitoring System</p>
+    </div>
+
+    <!-- 알림 메시지 -->
+    <div th:if="${param.error}" class="alert alert-danger mb-0 rounded-0 text-center small py-2">
+        <i class="bi bi-exclamation-circle me-1"></i>
+        아이디 또는 비밀번호가 올바르지 않습니다.
+    </div>
+    <div th:if="${param.locked}" class="alert alert-warning mb-0 rounded-0 text-center small py-2">
+        <i class="bi bi-lock me-1"></i>
+        로그인 5회 실패로 계정이 잠겼습니다. 관리자에게 문의하세요.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success mb-0 rounded-0 text-center small py-2">
+        <i class="bi bi-check-circle me-1"></i>
+        로그아웃 되었습니다.
+    </div>
+    <div th:if="${param.expired}" class="alert alert-warning mb-0 rounded-0 text-center small py-2">
+        <i class="bi bi-clock me-1"></i>
+        세션이 만료되었습니다. 다시 로그인해 주세요.
+    </div>
+
+    <!-- 로그인 폼 -->
+    <div class="card-body p-4">
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">아이디</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" id="username" name="username"
+                           class="form-control" placeholder="아이디를 입력하세요"
+                           autofocus autocomplete="username" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">비밀번호</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" id="password" name="password"
+                           class="form-control" placeholder="비밀번호를 입력하세요"
+                           autocomplete="current-password" required>
+                </div>
+            </div>
+
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-dark btn-lg">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>로그인
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{layout/fragments :: scripts}"></div>
+</body>
+</html>

@@ -19,6 +19,13 @@ mybatis:
     default-fetch-size: 100
     default-statement-timeout: 30
 
+netwatch:
+  monitoring:
+    ping-interval-ms: 30000   # 핑 주기 (ms), 기본 30초
+  notification:
+    kakao:
+      access-token: ${KAKAO_ACCESS_TOKEN}
+
 logging:
   level:
     com.ssm.netwatch: DEBUG

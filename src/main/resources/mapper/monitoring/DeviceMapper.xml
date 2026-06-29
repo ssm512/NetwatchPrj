@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.monitoring.mapper.DeviceMapper">
+
+    <resultMap id="deviceResultMap" type="com.ssm.netwatch.monitoring.domain.Device">
+        <id     property="deviceId"     column="device_id"/>
+        <result property="deviceName"   column="device_name"/>
+        <result property="ipAddress"    column="ip_address"/>
+        <result property="deviceType"   column="device_type"/>
+        <result property="location"     column="location"/>
+        <result property="description"  column="description"/>
+        <result property="status"       column="status"/>
+        <result property="failCount"    column="fail_count"/>
+        <result property="successCount" column="success_count"/>
+        <result property="enabled"      column="enabled"/>
+        <result property="createdAt"    column="created_at"/>
+        <result property="updatedAt"    column="updated_at"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="deviceResultMap">
+        SELECT device_id, device_name, ip_address, device_type, location,
+               description, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM devices
+        ORDER BY device_name
+    </select>
+
+    <select id="findAllEnabled" resultMap="deviceResultMap">
+        SELECT device_id, device_name, ip_address, device_type, location,
+               description, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM devices
+        WHERE enabled = TRUE
+        ORDER BY device_id
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="deviceResultMap">
+        SELECT device_id, device_name, ip_address, device_type, location,
+               description, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM devices
+        WHERE device_id = #{deviceId}
+    </select>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.monitoring.domain.Device"
+            useGeneratedKeys="true" keyProperty="deviceId">
+        INSERT INTO devices (device_name, ip_address, device_type, location,
+                             description, status, enabled)
+        VALUES (#{deviceName}, #{ipAddress}, #{deviceType}, #{location},
+                #{description}, 'UNKNOWN', #{enabled})
+    </insert>
+
+    <update id="update" parameterType="com.ssm.netwatch.monitoring.domain.Device">
+        UPDATE devices
+        SET device_name  = #{deviceName},
+            ip_address   = #{ipAddress},
+            device_type  = #{deviceType},
+            location     = #{location},
+            description  = #{description},
+            enabled      = #{enabled},
+            updated_at   = CURRENT_TIMESTAMP
+        WHERE device_id = #{deviceId}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        DELETE FROM devices
+        WHERE device_id = #{deviceId}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE devices
+        SET status     = #{status},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE device_id = #{deviceId}
+    </update>
+
+    <update id="updatePingResult">
+        UPDATE devices
+        SET fail_count    = #{failCount},
+            success_count = #{successCount},
+            status        = #{status},
+            updated_at    = CURRENT_TIMESTAMP
+        WHERE device_id = #{deviceId}
+    </update>
+
+</mapper>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.monitoring.mapper.PingLogMapper">
+
+    <resultMap id="pingLogResultMap" type="com.ssm.netwatch.monitoring.domain.PingLog">
+        <id     property="pingLogId"     column="ping_log_id"/>
+        <result property="deviceId"      column="device_id"/>
+        <result property="success"       column="is_success"/>
+        <result property="responseTimeMs" column="response_time_ms"/>
+        <result property="checkedAt"     column="checked_at"/>
+        <result property="errorMessage"  column="error_message"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.monitoring.domain.PingLog"
+            useGeneratedKeys="true" keyProperty="pingLogId">
+        INSERT INTO ping_logs (device_id, is_success, response_time_ms, checked_at, error_message)
+        VALUES (#{deviceId}, #{success}, #{responseTimeMs}, #{checkedAt}, #{errorMessage})
+    </insert>
+
+    <select id="findRecentByDeviceId" resultMap="pingLogResultMap">
+        SELECT ping_log_id, device_id, is_success, response_time_ms, checked_at, error_message
+        FROM ping_logs
+        WHERE device_id = #{deviceId}
+        ORDER BY checked_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

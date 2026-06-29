@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.auth.mapper.UserMapper">
+
+    <resultMap id="userResultMap" type="com.ssm.netwatch.auth.domain.User">
+        <id     property="userId"          column="user_id"/>
+        <result property="loginId"         column="login_id"/>
+        <result property="password"        column="password"/>
+        <result property="userName"        column="user_name"/>
+        <result property="role"            column="role"/>
+        <result property="enabled"         column="enabled"/>
+        <result property="loginFailCount"  column="login_fail_count"/>
+        <result property="accountLocked"   column="account_locked"/>
+        <result property="createdAt"       column="created_at"/>
+        <result property="updatedAt"       column="updated_at"/>
+    </resultMap>
+
+    <select id="findByLoginId" parameterType="String" resultMap="userResultMap">
+        SELECT user_id, login_id, password, user_name, role,
+               enabled, login_fail_count, account_locked,
+               created_at, updated_at
+        FROM users
+        WHERE login_id = #{loginId}
+    </select>
+
+    <update id="incrementLoginFailCount" parameterType="String">
+        UPDATE users
+        SET login_fail_count = login_fail_count + 1,
+            updated_at       = CURRENT_TIMESTAMP
+        WHERE login_id = #{loginId}
+    </update>
+
+    <update id="lockAccount" parameterType="String">
+        UPDATE users
+        SET account_locked = TRUE,
+            updated_at     = CURRENT_TIMESTAMP
+        WHERE login_id = #{loginId}
+    </update>
+
+    <update id="resetLoginFailCount" parameterType="String">
+        UPDATE users
+        SET login_fail_count = 0,
+            account_locked   = FALSE,
+            updated_at       = CURRENT_TIMESTAMP
+        WHERE login_id = #{loginId}
+    </update>
+
+</mapper>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.incident.mapper.IncidentMapper">
+
+    <resultMap id="incidentResultMap" type="com.ssm.netwatch.incident.domain.Incident">
+        <id     property="incidentId"            column="incident_id"/>
+        <result property="deviceId"              column="device_id"/>
+        <result property="incidentStatus"        column="incident_status"/>
+        <result property="startedAt"             column="started_at"/>
+        <result property="recoveredAt"           column="recovered_at"/>
+        <result property="durationSeconds"       column="duration_seconds"/>
+        <result property="reason"                column="reason"/>
+        <result property="alertSentAt"           column="alert_sent_at"/>
+        <result property="recoveryAlertSentAt"   column="recovery_alert_sent_at"/>
+        <result property="createdAt"             column="created_at"/>
+        <result property="updatedAt"             column="updated_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.incident.domain.Incident"
+            useGeneratedKeys="true" keyProperty="incidentId">
+        INSERT INTO incidents (device_id, incident_status, started_at, reason)
+        VALUES (#{deviceId}, #{incidentStatus}, #{startedAt}, #{reason})
+    </insert>
+
+    <select id="findOpenByDeviceId" resultMap="incidentResultMap">
+        SELECT incident_id, device_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM incidents
+        WHERE device_id = #{deviceId}
+          AND incident_status = 'OPEN'
+    </select>
+
+    <select id="findAll" resultMap="incidentResultMap">
+        SELECT incident_id, device_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM incidents
+        ORDER BY started_at DESC
+    </select>
+
+    <select id="findByDeviceId" resultMap="incidentResultMap">
+        SELECT incident_id, device_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM incidents
+        WHERE device_id = #{deviceId}
+        ORDER BY started_at DESC
+    </select>
+
+    <update id="close" parameterType="com.ssm.netwatch.incident.domain.Incident">
+        UPDATE incidents
+        SET incident_status  = 'CLOSED',
+            recovered_at     = #{recoveredAt},
+            duration_seconds = #{durationSeconds},
+            updated_at       = CURRENT_TIMESTAMP
+        WHERE incident_id = #{incidentId}
+    </update>
+
+</mapper>

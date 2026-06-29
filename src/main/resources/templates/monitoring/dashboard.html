@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko">
+
+<head th:replace="~{layout/fragments :: head('대시보드')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{layout/fragments :: nav}"></div>
+
+<main class="container-fluid px-4 py-3">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-speedometer2 me-2"></i>대시보드</h1>
+        <span class="text-muted small">
+            <i class="bi bi-clock me-1"></i>
+            <span id="lastUpdated" th:text="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></span>
+        </span>
+    </div>
+
+    <!-- 요약 카드 -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card status-card h-100" style="border-left-color: #0d6efd;">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-primary"
+                         th:text="${devices.size()}">0</div>
+                    <div class="text-muted small mt-1">전체 장비</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card status-card up h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-success"
+                         th:text="${#lists.size(devices.?[status == 'UP'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-success me-1" style="font-size:0.6rem;"></i>정상 (UP)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card status-card down h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-danger"
+                         th:text="${#lists.size(devices.?[status == 'DOWN'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-danger me-1" style="font-size:0.6rem;"></i>장애 (DOWN)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card status-card unknown h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-secondary"
+                         th:text="${#lists.size(devices.?[status == 'UNKNOWN'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-secondary me-1" style="font-size:0.6rem;"></i>미확인 (UNKNOWN)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 장비 상태 테이블 -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-hdd-network me-1"></i>장비 상태</span>
+            <a th:href="@{/devices/new}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-plus-lg me-1"></i>장비 등록
+            </a>
+        </div>
+        <div class="card-body p-0">
+
+            <!-- 장비 없음 -->
+            <div th:if="${devices.isEmpty()}" class="empty-state">
+                <i class="bi bi-hdd-network d-block"></i>
+                등록된 장비가 없습니다.
+                <div class="mt-2">
+                    <a th:href="@{/devices/new}" class="btn btn-dark btn-sm">장비 등록하기</a>
+                </div>
+            </div>
+
+            <!-- 장비 테이블 -->
+            <div th:unless="${devices.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">상태</th>
+                            <th>장비명</th>
+                            <th>IP 주소</th>
+                            <th>유형</th>
+                            <th>위치</th>
+                            <th class="text-end pe-3">연속 실패</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="device : ${devices}">
+                            <td class="ps-3">
+                                <span th:switch="${device.status}">
+                                    <span th:case="'UP'"
+                                          class="badge badge-up">UP</span>
+                                    <span th:case="'DOWN'"
+                                          class="badge badge-down">DOWN</span>
+                                    <span th:case="*"
+                                          class="badge badge-unknown">UNKNOWN</span>
+                                </span>
+                            </td>
+                            <td>
+                                <a th:href="@{/devices/{id}/edit(id=${device.deviceId})}"
+                                   class="text-decoration-none fw-semibold"
+                                   th:text="${device.deviceName}">장비명</a>
+                            </td>
+                            <td class="font-monospace" th:text="${device.ipAddress}">0.0.0.0</td>
+                            <td>
+                                <span class="badge bg-secondary"
+                                      th:text="${device.deviceType}">TYPE</span>
+                            </td>
+                            <td class="text-muted" th:text="${device.location ?: '-'}">-</td>
+                            <td class="text-end pe-3">
+                                <span th:if="${device.failCount > 0}"
+                                      class="text-danger fw-semibold"
+                                      th:text="${device.failCount} + '회'">0회</span>
+                                <span th:unless="${device.failCount > 0}"
+                                      class="text-muted">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<div th:replace="~{layout/fragments :: scripts}"></div>
+
+<script>
+    // 30초마다 페이지 자동 새로고침
+    setTimeout(function () {
+        location.reload();
+    }, 30000);
+</script>
+
+</body>
+</html>

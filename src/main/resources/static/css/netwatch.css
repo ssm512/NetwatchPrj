@@ -1,0 +1,113 @@
+/* =========================================
+   NetWatch Custom Styles
+   ========================================= */
+
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    background-color: #f8f9fa;
+    font-size: 0.925rem;
+}
+
+main {
+    flex: 1;
+}
+
+/* ---- 네비게이션 ---- */
+.navbar-brand {
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+}
+
+/* ---- 페이지 헤더 ---- */
+.page-header {
+    padding: 1.25rem 0 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.page-header h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+/* ---- 상태 배지 ---- */
+.badge-up {
+    background-color: #198754;
+}
+
+.badge-down {
+    background-color: #dc3545;
+}
+
+.badge-unknown {
+    background-color: #6c757d;
+}
+
+.badge-open {
+    background-color: #dc3545;
+}
+
+.badge-closed {
+    background-color: #198754;
+}
+
+.badge-success-send {
+    background-color: #198754;
+}
+
+.badge-fail-send {
+    background-color: #dc3545;
+}
+
+/* ---- 대시보드 카드 ---- */
+.status-card {
+    border-left: 4px solid transparent;
+    transition: box-shadow 0.15s ease;
+}
+
+.status-card:hover {
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1);
+}
+
+.status-card.up {
+    border-left-color: #198754;
+}
+
+.status-card.down {
+    border-left-color: #dc3545;
+}
+
+.status-card.unknown {
+    border-left-color: #6c757d;
+}
+
+/* ---- 테이블 ---- */
+.table th {
+    font-weight: 600;
+    background-color: #f1f3f5;
+    white-space: nowrap;
+}
+
+/* ---- 폼 ---- */
+.form-card {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ---- 빈 상태 ---- */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}

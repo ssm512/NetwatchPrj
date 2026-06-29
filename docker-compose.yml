@@ -1,0 +1,24 @@
+services:
+  postgres:
+    build: .
+    container_name: netwatch-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: netwatch
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - netwatch_data:/var/lib/postgresql/data
+      - ./src/main/resources/static/NetWatch_PostgreSQL_DDL_MyBatis.sql:/docker-entrypoint-initdb.d/01_init.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d netwatch"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  netwatch_data:

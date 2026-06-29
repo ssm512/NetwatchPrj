@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.notification.mapper.NotificationMapper">
+
+    <resultMap id="notificationResultMap" type="com.ssm.netwatch.notification.domain.Notification">
+        <id     property="notificationId"   column="notification_id"/>
+        <result property="deviceId"         column="device_id"/>
+        <result property="incidentId"       column="incident_id"/>
+        <result property="notificationType" column="notification_type"/>
+        <result property="message"          column="message"/>
+        <result property="sendStatus"       column="send_status"/>
+        <result property="sentAt"           column="sent_at"/>
+        <result property="errorMessage"     column="error_message"/>
+        <result property="createdAt"        column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.notification.domain.Notification"
+            useGeneratedKeys="true" keyProperty="notificationId">
+        INSERT INTO notifications (device_id, incident_id, notification_type, message,
+                                   send_status, sent_at, error_message)
+        VALUES (#{deviceId}, #{incidentId}, #{notificationType}, #{message},
+                #{sendStatus}, #{sentAt}, #{errorMessage})
+    </insert>
+
+    <select id="findAll" resultMap="notificationResultMap">
+        SELECT notification_id, device_id, incident_id, notification_type, message,
+               send_status, sent_at, error_message, created_at
+        FROM notifications
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByDeviceId" resultMap="notificationResultMap">
+        SELECT notification_id, device_id, incident_id, notification_type, message,
+               send_status, sent_at, error_message, created_at
+        FROM notifications
+        WHERE device_id = #{deviceId}
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

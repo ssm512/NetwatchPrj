@@ -1,6 +1,6 @@
 services:
   postgres:
-    build: .
+    image: postgres:18
     container_name: netwatch-db
     env_file:
       - .env
@@ -9,9 +9,9 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "15432:5432"
     volumes:
-      - netwatch_data:/var/lib/postgresql/data
+      - netwatch_data:/var/lib/postgresql
       - ./src/main/resources/static/NetWatch_PostgreSQL_DDL_MyBatis.sql:/docker-entrypoint-initdb.d/01_init.sql
     restart: unless-stopped
     healthcheck:

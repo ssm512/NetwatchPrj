@@ -327,17 +327,17 @@ ON interfaces(device_id, collected_at DESC);
 -- 10. 초기 관리자 계정 예시
 -- 실제 개발 시 password에는 BCrypt 해시 값을 저장하는 것을 권장
 -- =========================================================
--- INSERT INTO users (
---     login_id,
---     password,
---     user_name,
---     role
--- ) VALUES (
---     'admin',
---     '$2a$10$replace_with_bcrypt_hash',
---     '관리자',
---     'ADMIN'
--- );
+INSERT INTO users (
+    login_id,
+    password,
+    user_name,
+    role
+) VALUES (
+    'admin',
+    '$2a$10$62DuAWID06ZtkdNbzB25UOmVicMDoIqdB0B0a7cUM/l3bgmxKVra2',
+    '관리자',
+    'ADMIN'
+);
 
 -- =========================================================
 -- 11. 장비 테스트 데이터 예시

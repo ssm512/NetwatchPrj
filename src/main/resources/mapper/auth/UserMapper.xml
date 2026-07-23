@@ -25,6 +25,12 @@
         WHERE login_id = #{loginId}
     </select>
 
+    <insert id="insert" parameterType="com.ssm.netwatch.auth.domain.User"
+            useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO users (login_id, password, user_name, role)
+        VALUES (#{loginId}, #{password}, #{userName}, #{role})
+    </insert>
+
     <update id="incrementLoginFailCount" parameterType="String">
         UPDATE users
         SET login_fail_count = login_fail_count + 1,

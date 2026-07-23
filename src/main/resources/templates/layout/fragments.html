@@ -43,25 +43,25 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/dashboard}"
-                       th:classappend="${#httpServletRequest.requestURI.startsWith('/dashboard')} ? 'active'">
+                       th:classappend="${currentUri.startsWith('/dashboard')} ? 'active'">
                         <i class="bi bi-speedometer2 me-1"></i>대시보드
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/devices}"
-                       th:classappend="${#httpServletRequest.requestURI.startsWith('/devices')} ? 'active'">
+                       th:classappend="${currentUri.startsWith('/devices')} ? 'active'">
                         <i class="bi bi-hdd-network me-1"></i>장비 관리
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/incidents}"
-                       th:classappend="${#httpServletRequest.requestURI.startsWith('/incidents')} ? 'active'">
+                       th:classappend="${currentUri.startsWith('/incidents')} ? 'active'">
                         <i class="bi bi-exclamation-triangle me-1"></i>장애 이력
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/notifications}"
-                       th:classappend="${#httpServletRequest.requestURI.startsWith('/notifications')} ? 'active'">
+                       th:classappend="${currentUri.startsWith('/notifications')} ? 'active'">
                         <i class="bi bi-bell me-1"></i>알림 이력
                     </a>
                 </li>
@@ -76,6 +76,12 @@
                         <span sec:authentication="name">사용자</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/users/new}">
+                                <i class="bi bi-person-plus me-1"></i>관리자 등록
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post">
                                 <button type="submit" class="dropdown-item text-danger">

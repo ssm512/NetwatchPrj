@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head th:replace="~{layout/fragments :: head('오류')}"></head>
+
+<body class="d-flex align-items-center justify-content-center min-vh-100 bg-light">
+
+<div class="text-center" style="max-width: 480px;">
+
+    <!-- 상태 코드 -->
+    <div class="display-1 fw-bold text-secondary mb-2"
+         th:text="${status ?: 'Error'}">Error</div>
+
+    <!-- 아이콘 -->
+    <div class="mb-3">
+        <i th:switch="${status}"
+           class="bi fs-1 text-muted">
+            <span th:case="403" class="bi bi-shield-exclamation"></span>
+            <span th:case="404" class="bi bi-search"></span>
+            <span th:case="*"   class="bi bi-exclamation-triangle"></span>
+        </i>
+    </div>
+
+    <!-- 메시지 -->
+    <p class="lead text-muted mb-4"
+       th:text="${message ?: '오류가 발생했습니다.'}">오류가 발생했습니다.</p>
+
+    <!-- 버튼 -->
+    <div class="d-flex gap-2 justify-content-center">
+        <a th:href="@{/dashboard}" class="btn btn-dark">
+            <i class="bi bi-house me-1"></i>대시보드로 이동
+        </a>
+        <button onclick="history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>이전 페이지
+        </button>
+    </div>
+</div>
+
+<div th:replace="~{layout/fragments :: scripts}"></div>
+</body>
+</html>

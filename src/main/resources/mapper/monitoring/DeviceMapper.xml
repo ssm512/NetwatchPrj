@@ -11,6 +11,7 @@
         <result property="deviceType"   column="device_type"/>
         <result property="location"     column="location"/>
         <result property="description"  column="description"/>
+        <result property="parentDeviceId" column="parent_device_id"/>
         <result property="status"       column="status"/>
         <result property="failCount"    column="fail_count"/>
         <result property="successCount" column="success_count"/>
@@ -21,7 +22,7 @@
 
     <select id="findAll" resultMap="deviceResultMap">
         SELECT device_id, device_name, ip_address, device_type, location,
-               description, status, fail_count, success_count, enabled,
+               description, parent_device_id, status, fail_count, success_count, enabled,
                created_at, updated_at
         FROM devices
         ORDER BY device_name
@@ -29,7 +30,7 @@
 
     <select id="findAllEnabled" resultMap="deviceResultMap">
         SELECT device_id, device_name, ip_address, device_type, location,
-               description, status, fail_count, success_count, enabled,
+               description, parent_device_id, status, fail_count, success_count, enabled,
                created_at, updated_at
         FROM devices
         WHERE enabled = TRUE
@@ -38,18 +39,36 @@
 
     <select id="findById" parameterType="long" resultMap="deviceResultMap">
         SELECT device_id, device_name, ip_address, device_type, location,
-               description, status, fail_count, success_count, enabled,
+               description, parent_device_id, status, fail_count, success_count, enabled,
                created_at, updated_at
         FROM devices
         WHERE device_id = #{deviceId}
     </select>
 
+    <select id="findServers" resultMap="deviceResultMap">
+        SELECT device_id, device_name, ip_address, device_type, location,
+               description, parent_device_id, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM devices
+        WHERE device_type = 'SERVER'
+        ORDER BY device_name
+    </select>
+
+    <select id="findNetworkDevices" resultMap="deviceResultMap">
+        SELECT device_id, device_name, ip_address, device_type, location,
+               description, parent_device_id, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM devices
+        WHERE device_type IN ('ROUTER', 'SWITCH', 'FIREWALL')
+        ORDER BY device_name
+    </select>
+
     <insert id="insert" parameterType="com.ssm.netwatch.monitoring.domain.Device"
             useGeneratedKeys="true" keyProperty="deviceId">
         INSERT INTO devices (device_name, ip_address, device_type, location,
-                             description, status, enabled)
+                             description, parent_device_id, status, enabled)
         VALUES (#{deviceName}, #{ipAddress}, #{deviceType}, #{location},
-                #{description}, 'UNKNOWN', #{enabled})
+                #{description}, #{parentDeviceId}, 'UNKNOWN', #{enabled})
     </insert>
 
     <update id="update" parameterType="com.ssm.netwatch.monitoring.domain.Device">
@@ -59,6 +78,7 @@
             device_type  = #{deviceType},
             location     = #{location},
             description  = #{description},
+            parent_device_id = #{parentDeviceId},
             enabled      = #{enabled},
             updated_at   = CURRENT_TIMESTAMP
         WHERE device_id = #{deviceId}

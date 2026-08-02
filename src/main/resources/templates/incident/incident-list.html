@@ -14,7 +14,10 @@
         <h1><i class="bi bi-exclamation-triangle me-2"></i>장애 이력</h1>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <span class="fw-semibold"><i class="bi bi-hdd-network me-1"></i>장비 장애 이력</span>
+        </div>
         <div class="card-body p-0">
 
             <!-- 이력 없음 -->
@@ -45,6 +48,65 @@
                                       class="badge badge-closed">CLOSED</span>
                             </td>
                             <td class="fw-semibold" th:text="${incident.deviceId}">-</td>
+                            <td class="small"
+                                th:text="${#temporals.format(incident.startedAt, 'yyyy-MM-dd HH:mm:ss')}">-</td>
+                            <td class="small text-muted">
+                                <span th:if="${incident.recoveredAt != null}"
+                                      th:text="${#temporals.format(incident.recoveredAt, 'yyyy-MM-dd HH:mm:ss')}">-</span>
+                                <span th:unless="${incident.recoveredAt != null}"
+                                      class="text-danger">진행 중</span>
+                            </td>
+                            <td>
+                                <span th:if="${incident.durationSeconds != null}">
+                                    <span th:text="${incident.durationSeconds / 60} + '분 ' + ${incident.durationSeconds % 60} + '초'">-</span>
+                                </span>
+                                <span th:unless="${incident.durationSeconds != null}"
+                                      class="text-muted">-</span>
+                            </td>
+                            <td class="text-muted pe-3"
+                                th:text="${incident.reason ?: '-'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 웹사이트 장애 이력 (INC-04) -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <span class="fw-semibold"><i class="bi bi-globe2 me-1"></i>웹사이트 장애 이력</span>
+        </div>
+        <div class="card-body p-0">
+
+            <!-- 이력 없음 -->
+            <div th:if="${websiteIncidents.isEmpty()}" class="empty-state">
+                <i class="bi bi-check-circle d-block text-success"></i>
+                웹사이트 장애 이력이 없습니다.
+            </div>
+
+            <!-- 웹사이트 장애 테이블 -->
+            <div th:unless="${websiteIncidents.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">상태</th>
+                            <th>웹사이트 ID</th>
+                            <th>발생 시각</th>
+                            <th>복구 시각</th>
+                            <th>지속 시간</th>
+                            <th class="pe-3">사유</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="incident : ${websiteIncidents}">
+                            <td class="ps-3">
+                                <span th:if="${incident.incidentStatus == 'OPEN'}"
+                                      class="badge badge-open">OPEN</span>
+                                <span th:unless="${incident.incidentStatus == 'OPEN'}"
+                                      class="badge badge-closed">CLOSED</span>
+                            </td>
+                            <td class="fw-semibold" th:text="${incident.websiteId}">-</td>
                             <td class="small"
                                 th:text="${#temporals.format(incident.startedAt, 'yyyy-MM-dd HH:mm:ss')}">-</td>
                             <td class="small text-muted">

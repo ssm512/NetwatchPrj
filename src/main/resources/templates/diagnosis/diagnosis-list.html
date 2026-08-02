@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head th:replace="~{layout/fragments :: head('종합 진단 이력')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{layout/fragments :: nav}"></div>
+
+<main class="container-fluid px-4 py-3">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+        <h1><i class="bi bi-clipboard2-pulse me-2"></i>종합 진단 이력</h1>
+    </div>
+
+    <!-- 필터 (INC-05: 기간, 진단 코드, 대상별 조회) -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3">
+            <form th:action="@{/diagnoses}" method="get" class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label for="websiteId" class="form-label small fw-semibold mb-1">웹사이트</label>
+                    <select id="websiteId" name="websiteId" class="form-select form-select-sm">
+                        <option value="" th:selected="${selectedWebsiteId == null}">전체</option>
+                        <option th:each="website : ${websites}"
+                                th:value="${website.websiteId}"
+                                th:text="${website.websiteName}"
+                                th:selected="${selectedWebsiteId == website.websiteId}">웹사이트</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="diagnosisCode" class="form-label small fw-semibold mb-1">진단 코드</label>
+                    <select id="diagnosisCode" name="diagnosisCode" class="form-select form-select-sm">
+                        <option value="" th:selected="${selectedDiagnosisCode == null or selectedDiagnosisCode == ''}">전체</option>
+                        <option th:each="code : ${ {'NETWORK_FAILURE_SUSPECTED', 'SERVER_FAILURE_SUSPECTED',
+                                                    'WEB_SERVICE_FAILURE_SUSPECTED', 'STATUS_CONFLICT',
+                                                    'PING_BLOCKED_SUSPECTED', 'ALL_NORMAL'} }"
+                                th:value="${code}"
+                                th:text="${code}"
+                                th:selected="${selectedDiagnosisCode == code}">코드</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="from" class="form-label small fw-semibold mb-1">시작일</label>
+                    <input type="date" id="from" name="from" class="form-control form-control-sm"
+                           th:value="${selectedFrom}">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="to" class="form-label small fw-semibold mb-1">종료일</label>
+                    <input type="date" id="to" name="to" class="form-control form-control-sm"
+                           th:value="${selectedTo}">
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark btn-sm">
+                        <i class="bi bi-search me-1"></i>조회
+                    </button>
+                    <a th:href="@{/diagnoses}" class="btn btn-outline-secondary btn-sm">초기화</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            <!-- 이력 없음 -->
+            <div th:if="${diagnoses.isEmpty()}" class="empty-state">
+                <i class="bi bi-clipboard2-check d-block text-success"></i>
+                조건에 맞는 진단 이력이 없습니다.
+            </div>
+
+            <!-- 진단 테이블 -->
+            <div th:unless="${diagnoses.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">종합 상태</th>
+                            <th>진단 코드</th>
+                            <th>웹사이트</th>
+                            <th>상태 조합 (웹/서버/네트워크)</th>
+                            <th>추정 원인</th>
+                            <th>권장 조치</th>
+                            <th class="pe-3">진단 시각</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="diag : ${diagnoses}">
+                            <td class="ps-3">
+                                <span th:switch="${diag.overallStatus}">
+                                    <span th:case="'UP'" class="badge badge-up">UP</span>
+                                    <span th:case="'DEGRADED'" class="badge text-bg-warning">DEGRADED</span>
+                                    <span th:case="*" class="badge badge-down">DOWN</span>
+                                </span>
+                            </td>
+                            <td class="small fw-semibold" th:text="${diag.diagnosisCode}">-</td>
+                            <td class="fw-semibold"
+                                th:text="${websitesById[diag.websiteId] != null ? websitesById[diag.websiteId].websiteName : diag.websiteId}">-</td>
+                            <td class="small font-monospace"
+                                th:text="${diag.websiteStatus} + ' / ' + ${diag.serverStatus} + ' / ' + ${diag.networkStatus}">-</td>
+                            <td class="small text-muted" th:text="${diag.probableCause}">-</td>
+                            <td class="small text-muted" th:text="${diag.recommendedAction}">-</td>
+                            <td class="small text-muted pe-3"
+                                th:text="${#temporals.format(diag.diagnosedAt, 'yyyy-MM-dd HH:mm:ss')}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<div th:replace="~{layout/fragments :: scripts}"></div>
+</body>
+</html>

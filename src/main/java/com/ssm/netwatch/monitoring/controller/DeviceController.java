@@ -58,6 +58,8 @@ public class DeviceController {
     @GetMapping("/new")
     public String newForm(Model model) {
         model.addAttribute("device", new Device());
+        // 서버의 상위 네트워크 장비 선택 목록 (WEB-06)
+        model.addAttribute("networkDevices", deviceService.findNetworkDevices());
         return "monitoring/device-form";
     }
 
@@ -94,6 +96,8 @@ public class DeviceController {
     @GetMapping("/{deviceId}/edit")
     public String editForm(@PathVariable Long deviceId, Model model) {
         model.addAttribute("device", deviceService.findById(deviceId));
+        // 서버의 상위 네트워크 장비 선택 목록 (WEB-06)
+        model.addAttribute("networkDevices", deviceService.findNetworkDevices());
         return "monitoring/device-form";
     }
 

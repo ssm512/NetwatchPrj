@@ -71,6 +71,23 @@
                         </select>
                     </div>
 
+                    <!-- 상위 네트워크 장비 (WEB-06: 서버→상위 장비 단일 의존 관계) -->
+                    <div class="mb-3">
+                        <label for="parentDeviceId" class="form-label fw-semibold">상위 네트워크 장비</label>
+                        <select id="parentDeviceId" name="parentDeviceId" class="form-select">
+                            <option value=""
+                                    th:selected="${device.parentDeviceId == null}">연결 안 함</option>
+                            <option th:each="nd : ${networkDevices}"
+                                    th:if="${nd.deviceId != device.deviceId}"
+                                    th:value="${nd.deviceId}"
+                                    th:text="${nd.deviceName} + ' (' + ${nd.deviceType} + ', ' + ${nd.ipAddress} + ')'"
+                                    th:selected="${device.parentDeviceId == nd.deviceId}">장비명</option>
+                        </select>
+                        <div class="form-text">
+                            서버 유형 장비에서 사용합니다. 웹사이트 장애 시 종합 진단에서 이 장비의 상태를 함께 확인합니다.
+                        </div>
+                    </div>
+
                     <!-- 위치 -->
                     <div class="mb-3">
                         <label for="location" class="form-label fw-semibold">위치</label>

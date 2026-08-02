@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.incident.mapper.WebsiteIncidentMapper">
+
+    <resultMap id="websiteIncidentResultMap" type="com.ssm.netwatch.incident.domain.WebsiteIncident">
+        <id     property="websiteIncidentId"   column="website_incident_id"/>
+        <result property="websiteId"           column="website_id"/>
+        <result property="incidentStatus"      column="incident_status"/>
+        <result property="startedAt"           column="started_at"/>
+        <result property="recoveredAt"         column="recovered_at"/>
+        <result property="durationSeconds"     column="duration_seconds"/>
+        <result property="reason"              column="reason"/>
+        <result property="alertSentAt"         column="alert_sent_at"/>
+        <result property="recoveryAlertSentAt" column="recovery_alert_sent_at"/>
+        <result property="createdAt"           column="created_at"/>
+        <result property="updatedAt"           column="updated_at"/>
+    </resultMap>
+
+    <select id="findOpenByWebsiteId" parameterType="long" resultMap="websiteIncidentResultMap">
+        SELECT website_incident_id, website_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM website_incidents
+        WHERE website_id = #{websiteId}
+          AND incident_status = 'OPEN'
+    </select>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.incident.domain.WebsiteIncident"
+            useGeneratedKeys="true" keyProperty="websiteIncidentId">
+        INSERT INTO website_incidents (website_id, incident_status, started_at, reason)
+        VALUES (#{websiteId}, #{incidentStatus}, #{startedAt}, #{reason})
+    </insert>
+
+    <update id="close" parameterType="com.ssm.netwatch.incident.domain.WebsiteIncident">
+        UPDATE website_incidents
+        SET incident_status  = #{incidentStatus},
+            recovered_at     = #{recoveredAt},
+            duration_seconds = #{durationSeconds},
+            updated_at       = CURRENT_TIMESTAMP
+        WHERE website_incident_id = #{websiteIncidentId}
+    </update>
+
+    <select id="findAll" resultMap="websiteIncidentResultMap">
+        SELECT website_incident_id, website_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM website_incidents
+        ORDER BY started_at DESC
+    </select>
+
+    <select id="findByWebsiteId" parameterType="long" resultMap="websiteIncidentResultMap">
+        SELECT website_incident_id, website_id, incident_status, started_at, recovered_at,
+               duration_seconds, reason, alert_sent_at, recovery_alert_sent_at,
+               created_at, updated_at
+        FROM website_incidents
+        WHERE website_id = #{websiteId}
+        ORDER BY started_at DESC
+    </select>
+
+</mapper>

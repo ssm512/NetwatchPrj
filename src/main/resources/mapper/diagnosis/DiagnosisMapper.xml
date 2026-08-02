@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.diagnosis.mapper.DiagnosisMapper">
+
+    <resultMap id="diagnosisResultMap" type="com.ssm.netwatch.diagnosis.domain.Diagnosis">
+        <id     property="diagnosisId"       column="diagnosis_id"/>
+        <result property="websiteId"         column="website_id"/>
+        <result property="websiteIncidentId" column="website_incident_id"/>
+        <result property="overallStatus"     column="overall_status"/>
+        <result property="diagnosisCode"     column="diagnosis_code"/>
+        <result property="websiteStatus"     column="website_status"/>
+        <result property="serverStatus"      column="server_status"/>
+        <result property="networkStatus"     column="network_status"/>
+        <result property="probableCause"     column="probable_cause"/>
+        <result property="recommendedAction" column="recommended_action"/>
+        <result property="diagnosedAt"       column="diagnosed_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.diagnosis.domain.Diagnosis"
+            useGeneratedKeys="true" keyProperty="diagnosisId">
+        INSERT INTO diagnoses (website_id, website_incident_id, overall_status, diagnosis_code,
+                               website_status, server_status, network_status,
+                               probable_cause, recommended_action, diagnosed_at)
+        VALUES (#{websiteId}, #{websiteIncidentId}, #{overallStatus}, #{diagnosisCode},
+                #{websiteStatus}, #{serverStatus}, #{networkStatus},
+                #{probableCause}, #{recommendedAction}, #{diagnosedAt})
+    </insert>
+
+    <select id="findLatestByWebsiteId" parameterType="long" resultMap="diagnosisResultMap">
+        SELECT diagnosis_id, website_id, website_incident_id, overall_status, diagnosis_code,
+               website_status, server_status, network_status,
+               probable_cause, recommended_action, diagnosed_at
+        FROM diagnoses
+        WHERE website_id = #{websiteId}
+        ORDER BY diagnosed_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="findAll" resultMap="diagnosisResultMap">
+        SELECT diagnosis_id, website_id, website_incident_id, overall_status, diagnosis_code,
+               website_status, server_status, network_status,
+               probable_cause, recommended_action, diagnosed_at
+        FROM diagnoses
+        ORDER BY diagnosed_at DESC
+    </select>
+
+    <select id="findByFilter" resultMap="diagnosisResultMap">
+        SELECT diagnosis_id, website_id, website_incident_id, overall_status, diagnosis_code,
+               website_status, server_status, network_status,
+               probable_cause, recommended_action, diagnosed_at
+        FROM diagnoses
+        <where>
+            <if test="websiteId != null">
+                AND website_id = #{websiteId}
+            </if>
+            <if test="diagnosisCode != null and diagnosisCode != ''">
+                AND diagnosis_code = #{diagnosisCode}
+            </if>
+            <if test="from != null">
+                AND diagnosed_at &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND diagnosed_at &lt; #{to}
+            </if>
+        </where>
+        ORDER BY diagnosed_at DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.website.mapper.WebsiteMapper">
+
+    <resultMap id="websiteResultMap" type="com.ssm.netwatch.website.domain.Website">
+        <id     property="websiteId"            column="website_id"/>
+        <result property="websiteName"          column="website_name"/>
+        <result property="url"                  column="url"/>
+        <result property="serverDeviceId"       column="server_device_id"/>
+        <result property="checkIntervalSeconds" column="check_interval_seconds"/>
+        <result property="timeoutMs"            column="timeout_ms"/>
+        <result property="status"               column="status"/>
+        <result property="failCount"            column="fail_count"/>
+        <result property="successCount"         column="success_count"/>
+        <result property="enabled"              column="enabled"/>
+        <result property="createdAt"            column="created_at"/>
+        <result property="updatedAt"            column="updated_at"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="websiteResultMap">
+        SELECT website_id, website_name, url, server_device_id, check_interval_seconds,
+               timeout_ms, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM websites
+        ORDER BY website_name
+    </select>
+
+    <select id="findAllEnabled" resultMap="websiteResultMap">
+        SELECT website_id, website_name, url, server_device_id, check_interval_seconds,
+               timeout_ms, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM websites
+        WHERE enabled = TRUE
+        ORDER BY website_id
+    </select>
+
+    <select id="findById" parameterType="long" resultMap="websiteResultMap">
+        SELECT website_id, website_name, url, server_device_id, check_interval_seconds,
+               timeout_ms, status, fail_count, success_count, enabled,
+               created_at, updated_at
+        FROM websites
+        WHERE website_id = #{websiteId}
+    </select>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.website.domain.Website"
+            useGeneratedKeys="true" keyProperty="websiteId">
+        INSERT INTO websites (website_name, url, server_device_id, check_interval_seconds,
+                              timeout_ms, status, enabled)
+        VALUES (#{websiteName}, #{url}, #{serverDeviceId}, #{checkIntervalSeconds},
+                #{timeoutMs}, 'UNKNOWN', #{enabled})
+    </insert>
+
+    <update id="update" parameterType="com.ssm.netwatch.website.domain.Website">
+        UPDATE websites
+        SET website_name           = #{websiteName},
+            url                    = #{url},
+            server_device_id       = #{serverDeviceId},
+            check_interval_seconds = #{checkIntervalSeconds},
+            timeout_ms             = #{timeoutMs},
+            enabled                = #{enabled},
+            updated_at             = CURRENT_TIMESTAMP
+        WHERE website_id = #{websiteId}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        DELETE FROM websites
+        WHERE website_id = #{websiteId}
+    </delete>
+
+    <update id="updateHttpResult">
+        UPDATE websites
+        SET fail_count    = #{failCount},
+            success_count = #{successCount},
+            status        = #{status},
+            updated_at    = CURRENT_TIMESTAMP
+        WHERE website_id = #{websiteId}
+    </update>
+
+</mapper>

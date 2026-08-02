@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.notification.mapper.WebsiteNotificationMapper">
+
+    <resultMap id="websiteNotificationResultMap" type="com.ssm.netwatch.notification.domain.WebsiteNotification">
+        <id     property="websiteNotificationId" column="website_notification_id"/>
+        <result property="websiteId"             column="website_id"/>
+        <result property="websiteIncidentId"     column="website_incident_id"/>
+        <result property="diagnosisId"           column="diagnosis_id"/>
+        <result property="notificationType"      column="notification_type"/>
+        <result property="message"               column="message"/>
+        <result property="sendStatus"            column="send_status"/>
+        <result property="sentAt"                column="sent_at"/>
+        <result property="errorMessage"          column="error_message"/>
+        <result property="createdAt"             column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.notification.domain.WebsiteNotification"
+            useGeneratedKeys="true" keyProperty="websiteNotificationId">
+        INSERT INTO website_notifications (website_id, website_incident_id, diagnosis_id,
+                                           notification_type, message, send_status,
+                                           sent_at, error_message)
+        VALUES (#{websiteId}, #{websiteIncidentId}, #{diagnosisId},
+                #{notificationType}, #{message}, #{sendStatus},
+                #{sentAt}, #{errorMessage})
+    </insert>
+
+    <select id="findAll" resultMap="websiteNotificationResultMap">
+        SELECT website_notification_id, website_id, website_incident_id, diagnosis_id,
+               notification_type, message, send_status, sent_at, error_message, created_at
+        FROM website_notifications
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

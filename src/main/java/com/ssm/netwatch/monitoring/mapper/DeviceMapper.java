@@ -79,6 +79,24 @@ public interface DeviceMapper {
     void delete(@Param("deviceId") Long deviceId);
 
     /**
+     * SERVER 타입 장비 목록을 조회한다.
+     *
+     * <p>웹사이트 등록/수정 화면에서 연결 서버 선택 목록으로 사용한다. (WEB-05)
+     *
+     * @return SERVER 타입 장비 목록
+     */
+    List<Device> findServers();
+
+    /**
+     * 네트워크 장비(ROUTER, SWITCH, FIREWALL) 목록을 조회한다.
+     *
+     * <p>장비 등록/수정 화면에서 서버의 상위 장비 선택 목록으로 사용한다. (WEB-06)
+     *
+     * @return 네트워크 장비 목록
+     */
+    List<Device> findNetworkDevices();
+
+    /**
      * 장비 상태를 갱신한다.
      *
      * <p>status 컬럼만 바꾸는 부분 UPDATE. 전체 필드를 덮어쓰는 update()와 달리

@@ -59,6 +59,151 @@
         </div>
     </div>
 
+    <!-- 웹사이트 현황 요약 카드 (DASH-05) -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md">
+            <div class="card status-card h-100" style="border-left-color: #0d6efd;">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-primary"
+                         th:text="${websites.size()}">0</div>
+                    <div class="text-muted small mt-1">전체 웹사이트</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card status-card up h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-success"
+                         th:text="${#lists.size(websites.?[status == 'UP'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-success me-1" style="font-size:0.6rem;"></i>정상 (UP)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card status-card h-100" style="border-left-color: #ffc107;">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-warning"
+                         th:text="${#lists.size(websites.?[status == 'WARNING'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-warning me-1" style="font-size:0.6rem;"></i>경고 (WARNING)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card status-card down h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-danger"
+                         th:text="${#lists.size(websites.?[status == 'DOWN'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-danger me-1" style="font-size:0.6rem;"></i>장애 (DOWN)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card status-card unknown h-100">
+                <div class="card-body text-center">
+                    <div class="fs-2 fw-bold text-secondary"
+                         th:text="${#lists.size(websites.?[status == 'UNKNOWN'])}">0</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-circle-fill text-secondary me-1" style="font-size:0.6rem;"></i>미확인 (UNKNOWN)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 웹사이트 상태 및 종합 진단 테이블 (DASH-05, DASH-06) -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-globe2 me-1"></i>웹사이트 상태 · 종합 진단</span>
+            <a th:href="@{/websites/new}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-plus-lg me-1"></i>웹사이트 등록
+            </a>
+        </div>
+        <div class="card-body p-0">
+
+            <!-- 웹사이트 없음 -->
+            <div th:if="${websites.isEmpty()}" class="empty-state">
+                <i class="bi bi-globe2 d-block"></i>
+                등록된 웹사이트가 없습니다.
+                <div class="mt-2">
+                    <a th:href="@{/websites/new}" class="btn btn-dark btn-sm">웹사이트 등록하기</a>
+                </div>
+            </div>
+
+            <!-- 웹사이트 테이블 -->
+            <div th:unless="${websites.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">상태</th>
+                            <th>웹사이트명</th>
+                            <th>응답 시간</th>
+                            <th>연결 서버</th>
+                            <th>상위 장비</th>
+                            <th class="pe-3">종합 진단</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="website : ${websites}"
+                            th:with="server=${website.serverDeviceId != null ? devicesById[website.serverDeviceId] : null},
+                                     parent=${server != null and server.parentDeviceId != null ? devicesById[server.parentDeviceId] : null},
+                                     diag=${latestDiagnoses[website.websiteId]}">
+                            <td class="ps-3">
+                                <span th:switch="${website.status}">
+                                    <span th:case="'UP'" class="badge badge-up">UP</span>
+                                    <span th:case="'WARNING'" class="badge text-bg-warning">WARNING</span>
+                                    <span th:case="'DOWN'" class="badge badge-down">DOWN</span>
+                                    <span th:case="*" class="badge badge-unknown">UNKNOWN</span>
+                                </span>
+                            </td>
+                            <td>
+                                <a th:href="@{/websites/{id}/edit(id=${website.websiteId})}"
+                                   class="text-decoration-none fw-semibold"
+                                   th:text="${website.websiteName}">웹사이트명</a>
+                            </td>
+                            <td>
+                                <span th:if="${lastResponseTimes[website.websiteId] != null}"
+                                      th:text="${lastResponseTimes[website.websiteId]} + 'ms'">-</span>
+                                <span th:unless="${lastResponseTimes[website.websiteId] != null}"
+                                      class="text-muted">-</span>
+                            </td>
+                            <td>
+                                <span th:if="${server != null}">
+                                    <span th:switch="${server.status}">
+                                        <span th:case="'UP'" class="badge badge-up">UP</span>
+                                        <span th:case="'DOWN'" class="badge badge-down">DOWN</span>
+                                        <span th:case="*" class="badge badge-unknown">UNKNOWN</span>
+                                    </span>
+                                    <span class="small" th:text="${server.deviceName}">서버</span>
+                                </span>
+                                <span th:unless="${server != null}" class="text-muted">미연결</span>
+                            </td>
+                            <td>
+                                <span th:if="${parent != null}">
+                                    <span th:switch="${parent.status}">
+                                        <span th:case="'UP'" class="badge badge-up">UP</span>
+                                        <span th:case="'DOWN'" class="badge badge-down">DOWN</span>
+                                        <span th:case="*" class="badge badge-unknown">UNKNOWN</span>
+                                    </span>
+                                    <span class="small" th:text="${parent.deviceName}">장비</span>
+                                </span>
+                                <span th:unless="${parent != null}" class="text-muted">미연결</span>
+                            </td>
+                            <td class="pe-3">
+                                <span th:if="${diag != null}">
+                                    <span th:switch="${diag.overallStatus}">
+                                        <span th:case="'UP'" class="badge badge-up" th:text="${diag.diagnosisCode}">-</span>
+                                        <span th:case="'DEGRADED'" class="badge text-bg-warning" th:text="${diag.diagnosisCode}">-</span>
+                                        <span th:case="*" class="badge badge-down" th:text="${diag.diagnosisCode}">-</span>
+                                    </span>
+                                    <div class="small text-muted" th:text="${diag.probableCause}">-</div>
+                                </span>
+                                <span th:unless="${diag != null}" class="text-muted">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- 장비 상태 테이블 -->
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">

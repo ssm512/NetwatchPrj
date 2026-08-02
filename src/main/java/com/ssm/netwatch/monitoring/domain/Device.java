@@ -35,6 +35,7 @@ public class Device {
     private String deviceType;   // SERVER, ROUTER, SWITCH, FIREWALL
     private String location;     // 설치 위치 (예: IDC 3층 랙 A-12)
     private String description;  // 비고/설명 (선택 입력)
+    private Long parentDeviceId; // 상위 네트워크 장비 ID (서버→상위 장비 단일 의존 관계, 미연결 시 null)
     private String status;       // UP, DOWN, UNKNOWN — UNKNOWN은 등록 직후 아직 점검 전 상태
     private int failCount;       // 연속 Ping 실패 횟수 (성공 시 0으로 초기화)
     private int successCount;    // 연속 Ping 성공 횟수 (실패 시 0으로 초기화)

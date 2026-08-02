@@ -1,6 +1,7 @@
 package com.ssm.netwatch.notification.controller;
 
 import com.ssm.netwatch.notification.service.NotificationService;
+import com.ssm.netwatch.notification.service.WebsiteNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class NotificationController {
 
     private final NotificationService notificationService;
+    private final WebsiteNotificationService websiteNotificationService;
 
     /**
      * 전체 알림 목록을 조회하여 화면에 표시한다.
@@ -32,6 +34,7 @@ public class NotificationController {
     @GetMapping
     public String list(Model model) {
         model.addAttribute("notifications", notificationService.findAll());
+        model.addAttribute("websiteNotifications", websiteNotificationService.findAll());
         return "notification/notification-list";
     }
 }

@@ -46,6 +46,28 @@ public class DeviceService {
     }
 
     /**
+     * SERVER 타입 장비 목록을 조회한다.
+     *
+     * <p>웹사이트 등록/수정 화면의 연결 서버 선택 목록용. (WEB-05)
+     *
+     * @return SERVER 타입 장비 목록
+     */
+    public List<Device> findServers() {
+        return deviceMapper.findServers();
+    }
+
+    /**
+     * 네트워크 장비(ROUTER, SWITCH, FIREWALL) 목록을 조회한다.
+     *
+     * <p>장비 등록/수정 화면의 상위 장비 선택 목록용. (WEB-06)
+     *
+     * @return 네트워크 장비 목록
+     */
+    public List<Device> findNetworkDevices() {
+        return deviceMapper.findNetworkDevices();
+    }
+
+    /**
      * 새 장비를 등록한다.
      *
      * <p>status의 초기값(UNKNOWN)은 DB 컬럼 DEFAULT로 처리되며,

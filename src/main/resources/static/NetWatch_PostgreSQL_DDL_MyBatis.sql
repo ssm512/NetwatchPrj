@@ -8,6 +8,11 @@
 -- =========================================================
 -- 0. 기존 테이블 삭제
 -- =========================================================
+DROP TABLE IF EXISTS website_notifications CASCADE;
+DROP TABLE IF EXISTS diagnoses CASCADE;
+DROP TABLE IF EXISTS website_incidents CASCADE;
+DROP TABLE IF EXISTS http_check_logs CASCADE;
+DROP TABLE IF EXISTS websites CASCADE;
 DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS interfaces CASCADE;
 DROP TABLE IF EXISTS metrics CASCADE;
@@ -351,3 +356,265 @@ INSERT INTO users (
 -- ) VALUES
 -- ('GNS3-Router-01', '192.168.10.1', 'ROUTER', 'GNS3 Lab', 'GNS3 시연용 라우터'),
 -- ('GNS3-Ubuntu-01', '192.168.10.10', 'SERVER', 'GNS3 Lab', 'GNS3 시연용 Ubuntu 서버');
+
+-- =========================================================
+-- 12. HTTP 모니터링 및 종합 장애 진단 확장
+-- 기준 문서: NetWatch 요구사항정의서 (HTTP 모니터링·종합진단 추가)
+-- 기존 데이터가 있는 DB에는 이 구역(12번)만 순서대로 실행하면
+-- 데이터 유지 상태로 증분 적용할 수 있다
+-- =========================================================
+
+-- ---------------------------------------------------------
+-- 12-1. DEVICES 확장: 서버 → 상위 네트워크 장비 단일 의존 관계 (WEB-06)
+-- ---------------------------------------------------------
+ALTER TABLE devices
+    ADD COLUMN parent_device_id BIGINT;
+
+ALTER TABLE devices
+    ADD CONSTRAINT fk_devices_parent
+        FOREIGN KEY (parent_device_id)
+        REFERENCES devices(device_id);
+
+ALTER TABLE devices
+    ADD CONSTRAINT ck_devices_parent_not_self
+        CHECK (parent_device_id IS NULL OR parent_device_id <> device_id);
+
+COMMENT ON COLUMN devices.parent_device_id IS '상위 네트워크 장비 고유번호 (단일 상위 관계, NULL 허용)';
+
+-- ---------------------------------------------------------
+-- 12-2. WEBSITES
+-- HTTP GET 모니터링 대상 웹사이트 정보를 저장하는 테이블 (WEB-01~05)
+-- ---------------------------------------------------------
+CREATE TABLE websites (
+    website_id             BIGSERIAL PRIMARY KEY,
+    website_name           VARCHAR(100) NOT NULL,
+    url                    VARCHAR(500) NOT NULL,
+    server_device_id       BIGINT,
+    check_interval_seconds INT          NOT NULL DEFAULT 60,
+    timeout_ms             INT          NOT NULL DEFAULT 5000,
+    status                 VARCHAR(20)  NOT NULL DEFAULT 'UNKNOWN',
+    fail_count             INT          NOT NULL DEFAULT 0,
+    success_count          INT          NOT NULL DEFAULT 0,
+    enabled                BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at             TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at             TIMESTAMP,
+
+    CONSTRAINT fk_websites_server_device
+        FOREIGN KEY (server_device_id)
+        REFERENCES devices(device_id),
+
+    CONSTRAINT uk_websites_url UNIQUE (url),
+    CONSTRAINT ck_websites_status CHECK (status IN ('UP', 'WARNING', 'DOWN', 'UNKNOWN')),
+    CONSTRAINT ck_websites_check_interval CHECK (check_interval_seconds > 0),
+    CONSTRAINT ck_websites_timeout CHECK (timeout_ms > 0),
+    CONSTRAINT ck_websites_fail_count CHECK (fail_count >= 0),
+    CONSTRAINT ck_websites_success_count CHECK (success_count >= 0)
+);
+
+COMMENT ON TABLE websites IS 'HTTP GET 모니터링 대상 웹사이트 정보를 저장하는 테이블';
+COMMENT ON COLUMN websites.website_id IS '웹사이트 고유번호';
+COMMENT ON COLUMN websites.website_name IS '웹사이트명';
+COMMENT ON COLUMN websites.url IS '대표 URL';
+COMMENT ON COLUMN websites.server_device_id IS '호스팅 서버 장비 고유번호 (단일 서버 의존 관계, NULL 허용)';
+COMMENT ON COLUMN websites.check_interval_seconds IS '검사 주기(초)';
+COMMENT ON COLUMN websites.timeout_ms IS 'HTTP 타임아웃(ms)';
+COMMENT ON COLUMN websites.status IS 'UP/WARNING/DOWN/UNKNOWN';
+COMMENT ON COLUMN websites.fail_count IS '연속 HTTP 실패 횟수';
+COMMENT ON COLUMN websites.success_count IS '연속 HTTP 성공 횟수';
+COMMENT ON COLUMN websites.enabled IS '모니터링 사용 여부';
+COMMENT ON COLUMN websites.created_at IS '등록일시';
+COMMENT ON COLUMN websites.updated_at IS '수정일시';
+
+-- ---------------------------------------------------------
+-- 12-3. HTTP_CHECK_LOGS
+-- HTTP GET 검사 결과를 저장하는 로그 테이블 (WEB-08~10)
+-- ---------------------------------------------------------
+CREATE TABLE http_check_logs (
+    http_check_log_id BIGSERIAL PRIMARY KEY,
+    website_id        BIGINT    NOT NULL,
+    is_success        BOOLEAN   NOT NULL,
+    status_code       INT,
+    response_time_ms  INT,
+    error_type        VARCHAR(30),
+    error_message     TEXT,
+    checked_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_http_check_logs_website
+        FOREIGN KEY (website_id)
+        REFERENCES websites(website_id),
+
+    CONSTRAINT ck_http_check_logs_response_time
+        CHECK (response_time_ms IS NULL OR response_time_ms >= 0)
+);
+
+COMMENT ON TABLE http_check_logs IS 'HTTP GET 검사 결과를 저장하는 로그 테이블';
+COMMENT ON COLUMN http_check_logs.http_check_log_id IS 'HTTP 검사 로그 고유번호';
+COMMENT ON COLUMN http_check_logs.website_id IS '웹사이트 고유번호';
+COMMENT ON COLUMN http_check_logs.is_success IS '검사 성공 여부';
+COMMENT ON COLUMN http_check_logs.status_code IS 'HTTP 상태 코드 (연결 실패 시 NULL)';
+COMMENT ON COLUMN http_check_logs.response_time_ms IS '응답시간(ms)';
+COMMENT ON COLUMN http_check_logs.error_type IS '오류 유형: TIMEOUT/CONNECT_FAIL/DNS_FAIL/SSL_ERROR/HTTP_ERROR 등';
+COMMENT ON COLUMN http_check_logs.error_message IS '오류 메시지';
+COMMENT ON COLUMN http_check_logs.checked_at IS '검사일시';
+
+-- ---------------------------------------------------------
+-- 12-4. WEBSITE_INCIDENTS
+-- 웹사이트 장애 발생 및 복구 이력을 저장하는 테이블 (INC-04)
+-- 구조는 INCIDENTS와 동일하며 대상만 웹사이트로 분리
+-- ---------------------------------------------------------
+CREATE TABLE website_incidents (
+    website_incident_id    BIGSERIAL PRIMARY KEY,
+    website_id             BIGINT       NOT NULL,
+    incident_status        VARCHAR(20)  NOT NULL DEFAULT 'OPEN',
+    started_at             TIMESTAMP    NOT NULL,
+    recovered_at           TIMESTAMP,
+    duration_seconds       BIGINT,
+    reason                 VARCHAR(255),
+    alert_sent_at          TIMESTAMP,
+    recovery_alert_sent_at TIMESTAMP,
+    created_at             TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at             TIMESTAMP,
+
+    CONSTRAINT fk_website_incidents_website
+        FOREIGN KEY (website_id)
+        REFERENCES websites(website_id),
+
+    CONSTRAINT ck_website_incidents_status CHECK (incident_status IN ('OPEN', 'CLOSED')),
+    CONSTRAINT ck_website_incidents_duration CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    CONSTRAINT ck_website_incidents_recovered_after_started CHECK (
+        recovered_at IS NULL OR recovered_at >= started_at
+    )
+);
+
+COMMENT ON TABLE website_incidents IS '웹사이트 장애 발생 및 복구 이력을 저장하는 테이블';
+COMMENT ON COLUMN website_incidents.website_incident_id IS '웹사이트 장애 고유번호';
+COMMENT ON COLUMN website_incidents.website_id IS '웹사이트 고유번호';
+COMMENT ON COLUMN website_incidents.incident_status IS 'OPEN/CLOSED';
+COMMENT ON COLUMN website_incidents.started_at IS '장애 발생일시';
+COMMENT ON COLUMN website_incidents.recovered_at IS '복구일시';
+COMMENT ON COLUMN website_incidents.duration_seconds IS '장애 지속시간(초)';
+COMMENT ON COLUMN website_incidents.reason IS '장애 사유';
+COMMENT ON COLUMN website_incidents.alert_sent_at IS '장애 알림 발송일시';
+COMMENT ON COLUMN website_incidents.recovery_alert_sent_at IS '복구 알림 발송일시';
+COMMENT ON COLUMN website_incidents.created_at IS '생성일시';
+COMMENT ON COLUMN website_incidents.updated_at IS '수정일시';
+
+-- 동일 웹사이트에 대해 OPEN 상태 장애는 1개만 허용
+CREATE UNIQUE INDEX uk_website_incidents_one_open_per_website
+ON website_incidents(website_id)
+WHERE incident_status = 'OPEN';
+
+-- ---------------------------------------------------------
+-- 12-5. DIAGNOSES
+-- 종합 장애 진단 이력을 저장하는 테이블 (DIAG-01~08)
+-- 개별 상태와 분리하여 진단 시점의 상태 조합을 스냅샷으로 보존
+-- ---------------------------------------------------------
+CREATE TABLE diagnoses (
+    diagnosis_id        BIGSERIAL PRIMARY KEY,
+    website_id          BIGINT      NOT NULL,
+    website_incident_id BIGINT,
+    overall_status      VARCHAR(20) NOT NULL,
+    diagnosis_code      VARCHAR(40) NOT NULL,
+    website_status      VARCHAR(20) NOT NULL,
+    server_status       VARCHAR(20) NOT NULL,
+    network_status      VARCHAR(20) NOT NULL,
+    probable_cause      TEXT        NOT NULL,
+    recommended_action  TEXT        NOT NULL,
+    diagnosed_at        TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_diagnoses_website
+        FOREIGN KEY (website_id)
+        REFERENCES websites(website_id),
+
+    CONSTRAINT fk_diagnoses_website_incident
+        FOREIGN KEY (website_incident_id)
+        REFERENCES website_incidents(website_incident_id),
+
+    CONSTRAINT ck_diagnoses_overall_status CHECK (overall_status IN ('UP', 'DEGRADED', 'DOWN')),
+    CONSTRAINT ck_diagnoses_code CHECK (diagnosis_code IN (
+        'NETWORK_FAILURE_SUSPECTED',
+        'SERVER_FAILURE_SUSPECTED',
+        'WEB_SERVICE_FAILURE_SUSPECTED',
+        'STATUS_CONFLICT',
+        'PING_BLOCKED_SUSPECTED',
+        'ALL_NORMAL'
+    )),
+    CONSTRAINT ck_diagnoses_website_status CHECK (website_status IN ('UP', 'WARNING', 'DOWN', 'UNKNOWN')),
+    CONSTRAINT ck_diagnoses_server_status CHECK (server_status IN ('UP', 'DOWN', 'UNKNOWN')),
+    CONSTRAINT ck_diagnoses_network_status CHECK (network_status IN ('UP', 'DOWN', 'UNKNOWN'))
+);
+
+COMMENT ON TABLE diagnoses IS '종합 장애 진단 이력을 저장하는 테이블';
+COMMENT ON COLUMN diagnoses.diagnosis_id IS '진단 고유번호';
+COMMENT ON COLUMN diagnoses.website_id IS '웹사이트 고유번호';
+COMMENT ON COLUMN diagnoses.website_incident_id IS '관련 웹사이트 장애 고유번호 (NULL 허용)';
+COMMENT ON COLUMN diagnoses.overall_status IS '종합 상태: UP/DEGRADED/DOWN';
+COMMENT ON COLUMN diagnoses.diagnosis_code IS '진단 코드: NETWORK_FAILURE_SUSPECTED 등 6종';
+COMMENT ON COLUMN diagnoses.website_status IS '진단 시점 웹사이트 상태 (판단 근거)';
+COMMENT ON COLUMN diagnoses.server_status IS '진단 시점 서버 상태 (판단 근거, 미연결 시 UNKNOWN)';
+COMMENT ON COLUMN diagnoses.network_status IS '진단 시점 상위 네트워크 장비 상태 (판단 근거, 미연결 시 UNKNOWN)';
+COMMENT ON COLUMN diagnoses.probable_cause IS '추정 원인';
+COMMENT ON COLUMN diagnoses.recommended_action IS '권장 조치';
+COMMENT ON COLUMN diagnoses.diagnosed_at IS '진단일시';
+
+-- ---------------------------------------------------------
+-- 12-6. WEBSITE_NOTIFICATIONS
+-- 웹사이트 개별 알림 및 종합 진단 알림 발송 이력 테이블 (NOTI-04~08)
+-- 구조는 NOTIFICATIONS와 동일하며 대상·유형만 웹사이트용으로 분리
+-- ---------------------------------------------------------
+CREATE TABLE website_notifications (
+    website_notification_id BIGSERIAL PRIMARY KEY,
+    website_id              BIGINT       NOT NULL,
+    website_incident_id     BIGINT,
+    diagnosis_id            BIGINT,
+    notification_type       VARCHAR(30)  NOT NULL,
+    message                 TEXT         NOT NULL,
+    send_status             VARCHAR(20)  NOT NULL,
+    sent_at                 TIMESTAMP,
+    error_message           TEXT,
+    created_at              TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_website_notifications_website
+        FOREIGN KEY (website_id)
+        REFERENCES websites(website_id),
+
+    CONSTRAINT fk_website_notifications_incident
+        FOREIGN KEY (website_incident_id)
+        REFERENCES website_incidents(website_incident_id),
+
+    CONSTRAINT fk_website_notifications_diagnosis
+        FOREIGN KEY (diagnosis_id)
+        REFERENCES diagnoses(diagnosis_id),
+
+    CONSTRAINT ck_website_notifications_type CHECK (notification_type IN (
+        'DOWN', 'RECOVERY', 'DIAGNOSIS', 'DIAGNOSIS_CHANGE'
+    )),
+    CONSTRAINT ck_website_notifications_send_status CHECK (send_status IN ('SUCCESS', 'FAIL'))
+);
+
+COMMENT ON TABLE website_notifications IS '웹사이트 개별 알림 및 종합 진단 알림 발송 이력 테이블';
+COMMENT ON COLUMN website_notifications.website_notification_id IS '웹사이트 알림 고유번호';
+COMMENT ON COLUMN website_notifications.website_id IS '웹사이트 고유번호';
+COMMENT ON COLUMN website_notifications.website_incident_id IS '관련 웹사이트 장애 고유번호';
+COMMENT ON COLUMN website_notifications.diagnosis_id IS '관련 종합 진단 고유번호 (진단 알림인 경우)';
+COMMENT ON COLUMN website_notifications.notification_type IS 'DOWN/RECOVERY/DIAGNOSIS/DIAGNOSIS_CHANGE';
+COMMENT ON COLUMN website_notifications.message IS '알림 메시지';
+COMMENT ON COLUMN website_notifications.send_status IS 'SUCCESS/FAIL';
+COMMENT ON COLUMN website_notifications.sent_at IS '발송일시';
+COMMENT ON COLUMN website_notifications.error_message IS '발송 실패 메시지';
+COMMENT ON COLUMN website_notifications.created_at IS '생성일시';
+
+-- ---------------------------------------------------------
+-- 12-7. 조회 성능 개선용 인덱스
+-- ---------------------------------------------------------
+CREATE INDEX idx_http_check_logs_website_checked
+ON http_check_logs(website_id, checked_at DESC);
+
+CREATE INDEX idx_website_incidents_website_started
+ON website_incidents(website_id, started_at DESC);
+
+CREATE INDEX idx_diagnoses_website_diagnosed
+ON diagnoses(website_id, diagnosed_at DESC);
+
+CREATE INDEX idx_website_notifications_website_created
+ON website_notifications(website_id, created_at DESC);

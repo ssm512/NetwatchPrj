@@ -1,6 +1,7 @@
 package com.ssm.netwatch.incident.controller;
 
 import com.ssm.netwatch.incident.service.IncidentService;
+import com.ssm.netwatch.incident.service.WebsiteIncidentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,12 +21,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class IncidentController {
 
     private final IncidentService incidentService;
+    private final WebsiteIncidentService websiteIncidentService;
 
     /**
      * 전체 장애 목록을 조회하여 화면에 표시한다.
      *
      * <p>GET /incidents 에 매핑된다(클래스 레벨 @RequestMapping 경로).
      * SecurityConfig에서 /incidents/** 는 인증 필요 URL로 지정되어 있다.
+     * 장비 장애와 웹사이트 장애(INC-04)는 별도 테이블이므로 각각 조회해
+     * 한 화면에 섹션으로 나눠 표시한다.
      *
      * @param model 뷰에 전달할 모델
      * @return 장애 목록 뷰 이름
@@ -33,6 +37,7 @@ public class IncidentController {
     @GetMapping
     public String list(Model model) {
         model.addAttribute("incidents", incidentService.findAll());
+        model.addAttribute("websiteIncidents", websiteIncidentService.findAll());
         return "incident/incident-list";
     }
 }

@@ -54,9 +54,21 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" th:href="@{/websites}"
+                       th:classappend="${currentUri.startsWith('/websites')} ? 'active'">
+                        <i class="bi bi-globe2 me-1"></i>웹사이트 관리
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" th:href="@{/incidents}"
                        th:classappend="${currentUri.startsWith('/incidents')} ? 'active'">
                         <i class="bi bi-exclamation-triangle me-1"></i>장애 이력
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/diagnoses}"
+                       th:classappend="${currentUri.startsWith('/diagnoses')} ? 'active'">
+                        <i class="bi bi-clipboard2-pulse me-1"></i>진단 이력
                     </a>
                 </li>
                 <li class="nav-item">

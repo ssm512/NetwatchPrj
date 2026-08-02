@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssm.netwatch.website.mapper.HttpCheckLogMapper">
+
+    <resultMap id="httpCheckLogResultMap" type="com.ssm.netwatch.website.domain.HttpCheckLog">
+        <id     property="httpCheckLogId" column="http_check_log_id"/>
+        <result property="websiteId"      column="website_id"/>
+        <result property="success"        column="is_success"/>
+        <result property="statusCode"     column="status_code"/>
+        <result property="responseTimeMs" column="response_time_ms"/>
+        <result property="errorType"      column="error_type"/>
+        <result property="errorMessage"   column="error_message"/>
+        <result property="checkedAt"      column="checked_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssm.netwatch.website.domain.HttpCheckLog">
+        INSERT INTO http_check_logs (website_id, is_success, status_code, response_time_ms,
+                                     error_type, error_message, checked_at)
+        VALUES (#{websiteId}, #{success}, #{statusCode}, #{responseTimeMs},
+                #{errorType}, #{errorMessage}, #{checkedAt})
+    </insert>
+
+    <select id="findRecentByWebsiteId" resultMap="httpCheckLogResultMap">
+        SELECT http_check_log_id, website_id, is_success, status_code, response_time_ms,
+               error_type, error_message, checked_at
+        FROM http_check_logs
+        WHERE website_id = #{websiteId}
+        ORDER BY checked_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head th:replace="~{layout/fragments :: head('웹사이트 관리')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{layout/fragments :: nav}"></div>
+
+<main class="container-fluid px-4 py-3">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-globe2 me-2"></i>웹사이트 관리</h1>
+        <a th:href="@{/websites/new}" class="btn btn-dark">
+            <i class="bi bi-plus-lg me-1"></i>웹사이트 등록
+        </a>
+    </div>
+
+    <!-- 웹사이트 테이블 -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            <!-- 웹사이트 없음 -->
+            <div th:if="${websites.isEmpty()}" class="empty-state">
+                <i class="bi bi-globe2 d-block"></i>
+                등록된 웹사이트가 없습니다.
+                <div class="mt-2">
+                    <a th:href="@{/websites/new}" class="btn btn-dark btn-sm">웹사이트 등록하기</a>
+                </div>
+            </div>
+
+            <!-- 웹사이트 테이블 -->
+            <div th:unless="${websites.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">상태</th>
+                            <th>웹사이트명</th>
+                            <th>URL</th>
+                            <th>검사 주기</th>
+                            <th>타임아웃</th>
+                            <th>모니터링</th>
+                            <th>등록일</th>
+                            <th class="text-center pe-3">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="website : ${websites}">
+                            <td class="ps-3">
+                                <span th:switch="${website.status}">
+                                    <span th:case="'UP'" class="badge badge-up">UP</span>
+                                    <span th:case="'WARNING'" class="badge text-bg-warning">WARNING</span>
+                                    <span th:case="'DOWN'" class="badge badge-down">DOWN</span>
+                                    <span th:case="*" class="badge badge-unknown">UNKNOWN</span>
+                                </span>
+                            </td>
+                            <td class="fw-semibold" th:text="${website.websiteName}">웹사이트명</td>
+                            <td class="font-monospace small" th:text="${website.url}">https://</td>
+                            <td class="text-muted" th:text="${website.checkIntervalSeconds} + '초'">60초</td>
+                            <td class="text-muted" th:text="${website.timeoutMs} + 'ms'">5000ms</td>
+                            <td>
+                                <span th:if="${website.enabled}"
+                                      class="badge bg-success">활성</span>
+                                <span th:unless="${website.enabled}"
+                                      class="badge bg-secondary">비활성</span>
+                            </td>
+                            <td class="text-muted small"
+                                th:text="${#temporals.format(website.createdAt, 'yyyy-MM-dd')}">-</td>
+                            <td class="text-center pe-3">
+                                <a th:href="@{/websites/{id}/edit(id=${website.websiteId})}"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/websites/{id}/delete(id=${website.websiteId})}"
+                                      method="post" class="d-inline">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            data-confirm="웹사이트를 삭제하시겠습니까?">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<div th:replace="~{layout/fragments :: scripts}"></div>
+</body>
+</html>

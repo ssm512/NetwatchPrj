@@ -25,6 +25,7 @@ mybatis:
 netwatch:
   monitoring:
     ping-interval-ms: 30000   # 핑 주기 (ms), 기본 30초
+    http-check-interval-ms: 10000   # HTTP 검사 스케줄러 폴링 주기 (ms), 사이트별 검사 주기는 DB의 check_interval_seconds
   notification:
     kakao:
       access-token: ${KAKAO_ACCESS_TOKEN}

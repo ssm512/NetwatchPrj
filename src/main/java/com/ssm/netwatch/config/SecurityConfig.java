@@ -63,7 +63,8 @@ public class SecurityConfig {
             // "/**"는 하위 경로 전체를 의미하는 Ant 스타일 패턴
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
-                .requestMatchers("/dashboard/**", "/devices/**", "/incidents/**", "/notifications/**").authenticated()
+                .requestMatchers("/dashboard/**", "/devices/**", "/incidents/**", "/notifications/**",
+                                 "/websites/**", "/diagnoses/**").authenticated()
                 // anyRequest(): 위에서 매칭되지 않은 나머지 전부 — 기본값을 "인증 필요"로
                 // 두는 화이트리스트 방식이 누락 실수에 안전하다
                 .anyRequest().authenticated()

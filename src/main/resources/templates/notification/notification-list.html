@@ -14,7 +14,10 @@
         <h1><i class="bi bi-bell me-2"></i>알림 이력</h1>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <span class="fw-semibold"><i class="bi bi-hdd-network me-1"></i>장비 알림</span>
+        </div>
         <div class="card-body p-0">
 
             <!-- 이력 없음 -->
@@ -51,6 +54,68 @@
                                       class="badge bg-success">RECOVERY</span>
                             </td>
                             <td class="fw-semibold" th:text="${notification.deviceId}">-</td>
+                            <td>
+                                <span class="small text-muted"
+                                      style="white-space: pre-line;"
+                                      th:text="${notification.message}">-</span>
+                            </td>
+                            <td class="small text-muted">
+                                <span th:if="${notification.sentAt != null}"
+                                      th:text="${#temporals.format(notification.sentAt, 'yyyy-MM-dd HH:mm:ss')}">-</span>
+                                <span th:unless="${notification.sentAt != null}">-</span>
+                            </td>
+                            <td class="small text-danger pe-3"
+                                th:text="${notification.errorMessage ?: '-'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 웹사이트 알림 (NOTI-04~08) -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <span class="fw-semibold"><i class="bi bi-globe2 me-1"></i>웹사이트 알림</span>
+        </div>
+        <div class="card-body p-0">
+
+            <!-- 이력 없음 -->
+            <div th:if="${websiteNotifications.isEmpty()}" class="empty-state">
+                <i class="bi bi-bell-slash d-block"></i>
+                발송된 웹사이트 알림이 없습니다.
+            </div>
+
+            <!-- 웹사이트 알림 테이블 -->
+            <div th:unless="${websiteNotifications.isEmpty()}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">발송 상태</th>
+                            <th>알림 유형</th>
+                            <th>웹사이트 ID</th>
+                            <th>메시지</th>
+                            <th>발송 시각</th>
+                            <th class="pe-3">오류 내용</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="notification : ${websiteNotifications}">
+                            <td class="ps-3">
+                                <span th:if="${notification.sendStatus == 'SUCCESS'}"
+                                      class="badge badge-success-send">SUCCESS</span>
+                                <span th:unless="${notification.sendStatus == 'SUCCESS'}"
+                                      class="badge badge-fail-send">FAIL</span>
+                            </td>
+                            <td>
+                                <span th:switch="${notification.notificationType}">
+                                    <span th:case="'DOWN'" class="badge bg-danger">DOWN</span>
+                                    <span th:case="'RECOVERY'" class="badge bg-success">RECOVERY</span>
+                                    <span th:case="'DIAGNOSIS'" class="badge bg-info text-dark">DIAGNOSIS</span>
+                                    <span th:case="*" class="badge bg-warning text-dark">DIAG_CHANGE</span>
+                                </span>
+                            </td>
+                            <td class="fw-semibold" th:text="${notification.websiteId}">-</td>
                             <td>
                                 <span class="small text-muted"
                                       style="white-space: pre-line;"
